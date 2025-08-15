@@ -15,6 +15,7 @@ const months = [
 const CalendarView = () => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
+  const [currentYear, setCurrentYear] = useState(2025);
   const [showDetails, setShowDetails] = useState(false);
 
   const handleDateSelect = (date) => {
