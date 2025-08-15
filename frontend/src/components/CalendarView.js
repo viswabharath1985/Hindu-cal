@@ -105,7 +105,7 @@ const CalendarView = () => {
         ))}
         
         {/* Empty cells for days before month starts */}
-        {Array.from({ length: new Date(2025, currentMonth, 1).getDay() }).map((_, index) => (
+        {Array.from({ length: new Date(currentYear, currentMonth, 1).getDay() }).map((_, index) => (
           <div key={`empty-${index}`} className="p-2"></div>
         ))}
         
