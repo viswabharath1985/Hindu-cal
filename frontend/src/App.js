@@ -23,7 +23,7 @@ function App() {
           <header className="text-center mb-8">
             <div className="flex items-center justify-center gap-3 mb-4">
               <Sun className="w-8 h-8 text-orange-500" />
-              <h1 className="text-4xl font-bold text-gray-800">Hindu Panchang Calendar 2025</h1>
+              <h1 className="text-4xl font-bold text-gray-800">Hindu Panchang Calendar 2025-2050</h1>
               <Moon className="w-8 h-8 text-indigo-500" />
             </div>
             <p className="text-gray-600 text-lg mb-6">
