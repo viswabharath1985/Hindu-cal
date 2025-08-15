@@ -67,18 +67,31 @@ const CalendarView = () => {
           onClick={() => navigateMonth("prev")}
           variant="outline"
           size="sm"
-          disabled={currentMonth === 0}
+          disabled={currentMonth === 0 && currentYear === 2025}
         >
           <ChevronLeft className="w-4 h-4" />
         </Button>
-        <h2 className="text-2xl font-semibold text-gray-800">
-          {months[currentMonth]} 2025
-        </h2>
+        <div className="text-center">
+          <h2 className="text-2xl font-semibold text-gray-800">
+            {months[currentMonth]} {currentYear}
+          </h2>
+          <div className="flex items-center justify-center gap-2 mt-2">
+            <select 
+              value={currentYear} 
+              onChange={(e) => setCurrentYear(parseInt(e.target.value))}
+              className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+            >
+              {Array.from({length: 26}, (_, i) => 2025 + i).map(year => (
+                <option key={year} value={year}>{year}</option>
+              ))}
+            </select>
+          </div>
+        </div>
         <Button
           onClick={() => navigateMonth("next")}
           variant="outline"
           size="sm"
-          disabled={currentMonth === 11}
+          disabled={currentMonth === 11 && currentYear === 2050}
         >
           <ChevronRight className="w-4 h-4" />
         </Button>
