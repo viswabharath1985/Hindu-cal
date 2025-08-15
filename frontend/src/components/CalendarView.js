@@ -1,0 +1,127 @@
+import React, { useState } from "react";
+import { Calendar } from "../components/ui/calendar";
+import { Button } from "../components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { Badge } from "../components/ui/badge";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { getPanchangData } from "../data/mock";
+import PanchangDetails from "./PanchangDetails";
+
+const months = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
+
+const CalendarView = () => {
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
+  const [showDetails, setShowDetails] = useState(false);
+
+  const handleDateSelect = (date) => {
+    setSelectedDate(date);
+    setShowDetails(true);
+  };
+
+  const navigateMonth = (direction) => {
+    const newMonth = direction === "next" ? currentMonth + 1 : currentMonth - 1;
+    if (newMonth >= 0 && newMonth <= 11) {
+      setCurrentMonth(newMonth);
+    }
+  };
+
+  const getCurrentMonthDates = () => {
+    const year = 2025;
+    const daysInMonth = new Date(year, currentMonth + 1, 0).getDate();
+    const dates = [];
+    
+    for (let day = 1; day <= daysInMonth; day++) {
+      const date = new Date(year, currentMonth, day);
+      const dateKey = `${year}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const panchangData = getPanchangData(dateKey);
+      dates.push({ date, panchangData });
+    }
+    return dates;
+  };
+
+  const monthDates = getCurrentMonthDates();
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <Button
+          onClick={() => navigateMonth("prev")}
+          variant="outline"
+          size="sm"
+          disabled={currentMonth === 0}
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </Button>
+        <h2 className="text-2xl font-semibold text-gray-800">
+          {months[currentMonth]} 2025
+        </h2>
+        <Button
+          onClick={() => navigateMonth("next")}
+          variant="outline"
+          size="sm"
+          disabled={currentMonth === 11}
+        >
+          <ChevronRight className="w-4 h-4" />
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-7 gap-2">
+        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
+          <div key={day} className="text-center font-semibold p-2 text-gray-600">
+            {day}
+          </div>
+        ))}
+        
+        {/* Empty cells for days before month starts */}
+        {Array.from({ length: new Date(2025, currentMonth, 1).getDay() }).map((_, index) => (
+          <div key={`empty-${index}`} className="p-2"></div>
+        ))}
+        
+        {/* Calendar days */}
+        {monthDates.map(({ date, panchangData }) => (
+          <Card
+            key={date.getDate()}
+            className="cursor-pointer hover:shadow-md transition-all duration-200 min-h-[120px] hover:scale-105"
+            onClick={() => handleDateSelect(date)}
+          >
+            <CardContent className="p-2">
+              <div className="text-center mb-2">
+                <span className="text-lg font-semibold">{date.getDate()}</span>
+              </div>
+              {panchangData && (
+                <div className="space-y-1">
+                  <Badge variant="secondary" className="text-xs">
+                    {panchangData.tithi}
+                  </Badge>
+                  {panchangData.festival && (
+                    <Badge variant="destructive" className="text-xs block">
+                      {panchangData.festival}
+                    </Badge>
+                  )}
+                  {panchangData.fasting && (
+                    <Badge variant="outline" className="text-xs block border-orange-300 text-orange-600">
+                      Fast
+                    </Badge>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {showDetails && selectedDate && (
+        <PanchangDetails 
+          date={selectedDate} 
+          onClose={() => setShowDetails(false)} 
+        />
+      )}
+    </div>
+  );
+};
+
+export default CalendarView;

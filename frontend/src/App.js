@@ -1,52 +1,65 @@
-import { useEffect } from "react";
+import React, { useState } from "react";
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import CalendarView from "./components/CalendarView";
+import ListView from "./components/ListView";
+import { Button } from "./components/ui/button";
+import { Calendar, List, Sun, Moon } from "lucide-react";
+import { Toaster } from "./components/ui/toaster";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
 
 function App() {
+  const [currentView, setCurrentView] = useState("calendar");
+
+  const toggleView = () => {
+    setCurrentView(currentView === "calendar" ? "list" : "calendar");
+  };
+
   return (
-    <div className="App">
+    <div className="App min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50">
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
+        <div className="container mx-auto px-4 py-8">
+          <header className="text-center mb-8">
+            <div className="flex items-center justify-center gap-3 mb-4">
+              <Sun className="w-8 h-8 text-orange-500" />
+              <h1 className="text-4xl font-bold text-gray-800">Hindu Panchang Calendar 2025</h1>
+              <Moon className="w-8 h-8 text-indigo-500" />
+            </div>
+            <p className="text-gray-600 text-lg mb-6">
+              Complete Hindu calendar with Tithi, Nakshatra, Yoga, Karana, and auspicious timings
+            </p>
+            
+            <div className="flex justify-center gap-4">
+              <Button
+                onClick={toggleView}
+                variant={currentView === "calendar" ? "default" : "outline"}
+                className="flex items-center gap-2"
+              >
+                <Calendar className="w-4 h-4" />
+                Calendar View
+              </Button>
+              <Button
+                onClick={toggleView}
+                variant={currentView === "list" ? "default" : "outline"}
+                className="flex items-center gap-2"
+              >
+                <List className="w-4 h-4" />
+                List View
+              </Button>
+            </div>
+          </header>
+
+          <Routes>
+            <Route path="/" element={
+              <main className="bg-white/60 backdrop-blur-sm rounded-xl shadow-lg p-6">
+                {currentView === "calendar" ? <CalendarView /> : <ListView />}
+              </main>
+            } />
+          </Routes>
+        </div>
       </BrowserRouter>
+      <Toaster />
     </div>
   );
 }
