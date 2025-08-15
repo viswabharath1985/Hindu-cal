@@ -227,32 +227,70 @@ export const getAllDatesForYear = (year) => {
       if (mockPanchangData[dateKey]) {
         dates.push({ dateKey, panchangData: mockPanchangData[dateKey] });
       } else {
-        // Generate varied data for demonstration
-        const dayOfYear = new Date(year, month, day).getDate() + month * 30;
+        // Generate varied data for demonstration based on year and date
+        const dayOfYear = new Date(year, month, day).getDate() + month * 30 + (year - 2025) * 365;
         const tithis = [
           "Shukla Paksha Pratipada", "Shukla Paksha Dwitiya", "Shukla Paksha Tritiya", 
           "Shukla Paksha Chaturthi", "Shukla Paksha Panchami", "Shukla Paksha Shashthi",
-          "Krishna Paksha Saptami", "Krishna Paksha Ashtami", "Krishna Paksha Navami"
+          "Shukla Paksha Saptami", "Shukla Paksha Ashtami", "Shukla Paksha Navami",
+          "Shukla Paksha Dashami", "Shukla Paksha Ekadashi", "Shukla Paksha Dwadashi",
+          "Shukla Paksha Trayodashi", "Shukla Paksha Chaturdashi", "Shukla Paksha Purnima",
+          "Krishna Paksha Pratipada", "Krishna Paksha Dwitiya", "Krishna Paksha Tritiya",
+          "Krishna Paksha Chaturthi", "Krishna Paksha Panchami", "Krishna Paksha Shashthi",
+          "Krishna Paksha Saptami", "Krishna Paksha Ashtami", "Krishna Paksha Navami",
+          "Krishna Paksha Dashami", "Krishna Paksha Ekadashi", "Krishna Paksha Dwadashi",
+          "Krishna Paksha Trayodashi", "Krishna Paksha Chaturdashi", "Krishna Paksha Amavasya"
         ];
+        
         const nakshatras = [
           "Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashirsha", "Ardra",
-          "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni"
+          "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni",
+          "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha",
+          "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta",
+          "Shatabhisha", "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"
         ];
+        
         const yogas = [
           "Vishkumbha", "Preeti", "Ayushman", "Saubhagya", "Shobhana", "Atiganda",
-          "Sukarma", "Dhriti", "Shoola", "Ganda", "Vriddhi", "Dhruva"
+          "Sukarma", "Dhriti", "Shoola", "Ganda", "Vriddhi", "Dhruva", "Vyaghata",
+          "Harshana", "Vajra", "Siddhi", "Vyatipata", "Variyan", "Parigha",
+          "Shiva", "Siddha", "Sadhya", "Shubha", "Shukla", "Brahma", "Aindra", "Vaidhriti"
         ];
+
+        const karanas = ["Bava", "Balava", "Kaulava", "Taitila", "Gara", "Vanija", "Vishti", "Shakuni", "Chatushpada", "Naga", "Kimstughna"];
+
+        // Generate special festivals for specific dates across years
+        let festival = null;
+        let fasting = false;
+        
+        // Annual festivals (approximate dates)
+        if (month === 0 && day === 1) festival = "New Year";
+        if (month === 0 && day === 14) festival = "Makar Sankranti";
+        if (month === 1 && day === 19) festival = "Maha Shivratri";
+        if (month === 2 && day === 14) festival = "Holi";
+        if (month === 3 && day === 14) festival = "Baisakhi";
+        if (month === 7 && day === 15) festival = "Krishna Janmashtami";
+        if (month === 8 && day === 10) festival = "Ganesh Chaturthi";
+        if (month === 9 && day === 15) festival = "Dussehra";
+        if (month === 10 && day === 5) festival = "Diwali";
+        
+        // Ekadashi fasting (11th day of each lunar fortnight - approximate)
+        if (day === 11 || day === 26) fasting = true;
+        
+        // Amavasya fasting (new moon - approximate)
+        if (dayOfYear % 30 === 0) fasting = true;
 
         const generatedData = {
           ...baseData,
           tithi: tithis[dayOfYear % tithis.length],
           nakshatra: nakshatras[dayOfYear % nakshatras.length],
           yoga: yogas[dayOfYear % yogas.length],
-          karana: dayOfYear % 2 === 0 ? "Bava" : "Balava",
-          sunrise: `${5 + Math.floor(dayOfYear % 3)}:${String(Math.floor(dayOfYear % 60)).padStart(2, '0')} AM`,
-          sunset: `${6 + Math.floor(dayOfYear % 2)}:${String(Math.floor(dayOfYear % 60)).padStart(2, '0')} PM`,
-          muhurat: dayOfYear % 3 === 0 ? ["Abhijit: 12:00-12:48 PM", "Vijaya: 2:24-3:12 PM"] : ["Abhijit: 12:00-12:48 PM"],
-          fasting: dayOfYear % 15 === 14 // Every 15th day
+          karana: karanas[dayOfYear % karanas.length],
+          sunrise: `${5 + Math.floor((dayOfYear + month * 2) % 3)}:${String(Math.floor((dayOfYear + month * 5) % 60)).padStart(2, '0')} AM`,
+          sunset: `${6 + Math.floor((dayOfYear + month) % 2)}:${String(Math.floor((dayOfYear + month * 3) % 60)).padStart(2, '0')} PM`,
+          muhurat: dayOfYear % 3 === 0 ? ["Abhijit: 12:00-12:48 PM", "Vijaya: 2:24-3:12 PM"] : dayOfYear % 5 === 0 ? ["Brahma: 6:30-7:18 AM", "Abhijit: 12:00-12:48 PM", "Godhuli: 6:00-6:24 PM"] : ["Abhijit: 12:00-12:48 PM"],
+          festival: festival,
+          fasting: fasting
         };
 
         dates.push({ dateKey, panchangData: generatedData });
