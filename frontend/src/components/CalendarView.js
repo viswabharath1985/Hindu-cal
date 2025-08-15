@@ -24,20 +24,34 @@ const CalendarView = () => {
   };
 
   const navigateMonth = (direction) => {
-    const newMonth = direction === "next" ? currentMonth + 1 : currentMonth - 1;
-    if (newMonth >= 0 && newMonth <= 11) {
-      setCurrentMonth(newMonth);
+    if (direction === "next") {
+      if (currentMonth === 11) {
+        if (currentYear < 2050) {
+          setCurrentMonth(0);
+          setCurrentYear(currentYear + 1);
+        }
+      } else {
+        setCurrentMonth(currentMonth + 1);
+      }
+    } else {
+      if (currentMonth === 0) {
+        if (currentYear > 2025) {
+          setCurrentMonth(11);
+          setCurrentYear(currentYear - 1);
+        }
+      } else {
+        setCurrentMonth(currentMonth - 1);
+      }
     }
   };
 
   const getCurrentMonthDates = () => {
-    const year = 2025;
-    const daysInMonth = new Date(year, currentMonth + 1, 0).getDate();
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
     const dates = [];
     
     for (let day = 1; day <= daysInMonth; day++) {
-      const date = new Date(year, currentMonth, day);
-      const dateKey = `${year}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const date = new Date(currentYear, currentMonth, day);
+      const dateKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       const panchangData = getPanchangData(dateKey);
       dates.push({ date, panchangData });
     }
