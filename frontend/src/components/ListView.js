@@ -10,9 +10,10 @@ import { getPanchangData, getAllDatesForYear } from "../data/mock";
 const ListView = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMonth, setSelectedMonth] = useState("all");
+  const [selectedYear, setSelectedYear] = useState(2025);
   const [filterType, setFilterType] = useState("all");
 
-  const allDates = getAllDatesForYear(2025);
+  const allDates = getAllDatesForYear(selectedYear);
   
   const filteredDates = allDates.filter(({ dateKey, panchangData }) => {
     const date = new Date(dateKey);
